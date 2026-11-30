@@ -1,0 +1,1538 @@
+<title>BVO Proposal</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#F4F7FA;--surface:#fff;--surface-2:#F0F4F8;
+  --fg:#1A2F45;--fg-2:#374151;--muted:#6B7E8A;--border:#E2E8EF;
+  --navy:#10283E;--navy-2:#1E3D58;--navy-3:#2D5470;
+  --teal:#087F79;--teal-2:#0A9A93;--teal-light:#E6F7F6;--teal-accent:#67D9C4;
+  --amber:#D97706;--amber-light:#FEF3C7;
+  --green:#059669;--green-light:#D1FAE5;
+  --red:#DC2626;--red-light:#FEE2E2;
+  --sidebar-w:258px;
+  --font-display:'Space Grotesk',system-ui,sans-serif;
+  --font-body:'Inter',system-ui,sans-serif;
+  color-scheme:light;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0D1B2A;--surface:#1A2F45;--surface-2:#243B53;
+  --fg:#E8F0F7;--fg-2:#B8C9D9;--muted:#7A98B0;--border:#2D4A63;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0D1B2A;--surface:#1A2F45;--surface-2:#243B53;
+  --fg:#E8F0F7;--fg-2:#B8C9D9;--muted:#7A98B0;--border:#2D4A63;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:var(--font-body);font-size:14px;line-height:1.6;
+  background:var(--bg);color:var(--fg);
+  display:flex;min-height:100vh;
+  padding-left:env(safe-area-inset-left,0px);
+  padding-right:env(safe-area-inset-right,0px);
+}
+h1,h2,h3,h4,h5{font-family:var(--font-display);line-height:1.2;text-wrap:balance}
+a{color:var(--teal);text-decoration:none}
+img{max-width:100%}
+
+/* SIDEBAR */
+#sidebar{
+  position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w);
+  background:var(--navy);color:#fff;
+  display:flex;flex-direction:column;
+  overflow-y:auto;z-index:100;
+  transition:transform .25s ease;
+}
+#sidebar-brand{
+  padding:20px 20px 16px;border-bottom:1px solid rgba(255,255,255,.1);
+  display:flex;align-items:center;gap:10px;
+}
+.brand-logo{
+  width:38px;height:38px;border-radius:8px;
+  background:linear-gradient(135deg,var(--teal),var(--teal-accent));
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-display);font-weight:700;font-size:16px;color:#fff;
+  flex-shrink:0;
+}
+.brand-text{font-family:var(--font-display);font-size:13px;line-height:1.3}
+.brand-text strong{font-size:15px;display:block}
+.brand-text span{opacity:.6;font-size:11px}
+.confidential-badge{
+  margin:8px 20px;padding:4px 10px;border-radius:4px;
+  background:rgba(220,38,38,.15);border:1px solid rgba(220,38,38,.3);
+  color:#FCA5A5;font-size:10px;font-weight:600;letter-spacing:.08em;text-align:center;
+}
+#nav-list{flex:1;padding:8px 0;list-style:none}
+#nav-list li a{
+  display:flex;align-items:center;gap:8px;
+  padding:7px 20px;font-size:12.5px;color:rgba(255,255,255,.7);
+  border-left:3px solid transparent;transition:all .15s;cursor:pointer;
+}
+#nav-list li a:hover{color:#fff;background:rgba(255,255,255,.06)}
+#nav-list li a.active{color:#fff;border-left-color:var(--teal-accent);background:rgba(103,217,196,.08)}
+#nav-list li a .nav-num{
+  width:18px;height:18px;border-radius:50%;
+  background:rgba(255,255,255,.1);font-size:10px;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+#nav-list li a.active .nav-num{background:var(--teal-accent);color:var(--navy)}
+#sidebar-footer{
+  padding:12px 20px;border-top:1px solid rgba(255,255,255,.1);
+  display:flex;gap:8px;
+}
+.sidebar-btn{
+  flex:1;padding:7px;border-radius:6px;border:1px solid rgba(255,255,255,.2);
+  background:transparent;color:rgba(255,255,255,.7);font-size:11px;cursor:pointer;
+  font-family:var(--font-body);transition:all .15s;
+}
+.sidebar-btn:hover{background:rgba(255,255,255,.1);color:#fff}
+
+/* MAIN */
+#content{
+  margin-left:var(--sidebar-w);flex:1;
+  padding-left:max(32px,env(safe-area-inset-left,0px));
+  padding-right:max(32px,env(safe-area-inset-right,0px));
+  padding-block:0 60px;
+  min-width:0;
+}
+
+/* SECTIONS */
+.section{padding:48px 0;border-bottom:1px solid var(--border)}
+.section:last-child{border-bottom:none}
+.section-header{margin-bottom:28px}
+.section-label{
+  font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--teal);margin-bottom:6px;
+}
+.section-title{font-size:26px;font-weight:700;color:var(--fg)}
+.section-desc{color:var(--muted);margin-top:6px;font-size:14px;max-width:620px}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px}
+.card-sm{padding:16px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+
+/* STAT CARDS */
+.stat-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:20px;text-align:center;
+}
+.stat-value{font-family:var(--font-display);font-size:28px;font-weight:700;color:var(--teal)}
+.stat-label{font-size:12px;color:var(--muted);margin-top:4px}
+.stat-change{font-size:12px;margin-top:6px;font-weight:500}
+.stat-change.up{color:var(--green)}
+.stat-change.down{color:var(--red)}
+
+/* HERO */
+#executive-summary{
+  background:linear-gradient(135deg,var(--navy) 0%,var(--navy-3) 100%);
+  color:#fff;padding:60px 0 48px;border-bottom:none;border-radius:0;
+}
+#executive-summary .section-label{color:var(--teal-accent)}
+#executive-summary .section-title{color:#fff;font-size:34px}
+#executive-summary .section-desc{color:rgba(255,255,255,.7);max-width:700px}
+.hero-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:36px}
+.hero-stat{
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);
+  border-radius:12px;padding:20px;text-align:center;
+}
+.hero-stat-value{font-family:var(--font-display);font-size:24px;font-weight:700;color:var(--teal-accent)}
+.hero-stat-label{font-size:12px;color:rgba(255,255,255,.65);margin-top:4px}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:600}
+.badge-high{background:var(--red-light);color:var(--red)}
+.badge-med{background:var(--amber-light);color:var(--amber)}
+.badge-low{background:var(--green-light);color:var(--green)}
+.badge-teal{background:var(--teal-light);color:var(--teal)}
+.badge-pilot{background:var(--amber-light);color:var(--amber)}
+
+/* TABLE */
+.table-wrap{overflow-x:auto;border-radius:12px;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:var(--surface-2);padding:10px 14px;text-align:left;font-weight:600;font-size:12px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+td{padding:10px 14px;border-top:1px solid var(--border);color:var(--fg-2)}
+tr:hover td{background:var(--surface-2)}
+
+/* SLIDER */
+.slider-row{margin-bottom:16px}
+.slider-label{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+.slider-label span:first-child{font-weight:500;color:var(--fg)}
+.slider-value{font-weight:700;color:var(--teal);font-family:var(--font-display)}
+input[type=range]{width:100%;accent-color:var(--teal);cursor:pointer}
+
+/* CALC OUTPUT */
+.calc-output{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:24px
+}
+.calc-metric{
+  background:var(--surface-2);border-radius:10px;padding:14px 16px;
+}
+.calc-metric-label{font-size:12px;color:var(--muted);margin-bottom:4px}
+.calc-metric-value{font-family:var(--font-display);font-size:20px;font-weight:700;color:var(--fg)}
+.calc-metric.highlight .calc-metric-value{color:var(--teal)}
+.calc-metric.positive .calc-metric-value{color:var(--green)}
+.calc-metric.negative .calc-metric-value{color:var(--red)}
+
+/* WORKSPACE TABS */
+.tab-bar{display:flex;gap:4px;margin-bottom:20px;border-bottom:1px solid var(--border)}
+.tab-btn{
+  padding:8px 16px;border:none;background:transparent;cursor:pointer;
+  font-family:var(--font-body);font-size:13px;font-weight:500;color:var(--muted);
+  border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s;
+}
+.tab-btn.active{color:var(--teal);border-bottom-color:var(--teal)}
+.tab-pane{display:none}
+.tab-pane.active{display:block}
+
+/* TIMELINE */
+.timeline{position:relative;padding-left:28px}
+.timeline::before{content:'';position:absolute;left:8px;top:0;bottom:0;width:2px;background:var(--border)}
+.tl-item{position:relative;margin-bottom:20px}
+.tl-dot{
+  position:absolute;left:-24px;top:3px;
+  width:14px;height:14px;border-radius:50%;
+  background:var(--teal);border:2px solid var(--surface);
+}
+.tl-week{font-size:11px;font-weight:600;color:var(--teal);text-transform:uppercase;letter-spacing:.06em}
+.tl-title{font-weight:600;font-size:14px;color:var(--fg);margin-top:2px}
+.tl-tasks{list-style:none;margin-top:6px}
+.tl-tasks li{font-size:13px;color:var(--fg-2);padding:3px 0;display:flex;gap:6px}
+.tl-tasks li::before{content:'→';color:var(--teal);flex-shrink:0}
+
+/* AI FLOW */
+.ai-flow{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.ai-agent{
+  background:var(--surface);border:1px solid var(--border);border-radius:10px;
+  padding:12px 14px;min-width:150px;flex:1;
+}
+.ai-agent-num{
+  width:22px;height:22px;border-radius:50%;
+  background:var(--teal);color:#fff;font-size:11px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;margin-bottom:6px;
+}
+.ai-agent-name{font-weight:600;font-size:13px;color:var(--fg)}
+.ai-agent-desc{font-size:11px;color:var(--muted);margin-top:3px}
+.ai-arrow{color:var(--teal);font-size:18px;font-weight:700;flex-shrink:0}
+
+/* VIDEO PLACEHOLDER */
+.video-thumb{
+  background:var(--surface-2);border-radius:8px;aspect-ratio:16/9;
+  display:flex;align-items:center;justify-content:center;margin-bottom:12px;
+  position:relative;overflow:hidden;border:1px solid var(--border);
+}
+.play-btn{
+  width:48px;height:48px;border-radius:50%;
+  background:rgba(8,127,121,.8);display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:20px;cursor:pointer;
+}
+
+/* CHART CONTAINER */
+.chart-wrap{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px}
+canvas{max-width:100%}
+
+/* MOBILE HAMBURGER */
+#hamburger{
+  display:none;position:fixed;top:12px;left:12px;z-index:200;
+  width:40px;height:40px;border-radius:8px;border:none;
+  background:var(--navy);color:#fff;cursor:pointer;font-size:18px;
+  align-items:center;justify-content:center;
+}
+#overlay{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:90;
+}
+
+/* COMPARISON TABLE */
+.compare-table{
+  display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px
+}
+.compare-col{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.compare-col.highlight{border-color:var(--teal);box-shadow:0 0 0 2px rgba(8,127,121,.15)}
+.compare-header{padding:14px 18px;font-weight:700;font-family:var(--font-display);font-size:14px}
+.compare-header.current{background:var(--surface-2);color:var(--muted)}
+.compare-header.optimized{background:var(--teal);color:#fff}
+.compare-row{display:flex;justify-content:space-between;padding:10px 18px;border-top:1px solid var(--border);font-size:13px}
+.compare-row strong{font-weight:600;color:var(--fg)}
+.compare-row span{color:var(--muted)}
+.compare-row .value{font-weight:600;color:var(--teal)}
+
+/* SVG MAP */
+#state-map{max-width:100%;margin:0 auto;display:block}
+.state-box{cursor:pointer;transition:opacity .2s}
+.state-box:hover{opacity:.8}
+.state-label{font-family:var(--font-display);font-size:11px;font-weight:600;fill:#fff;text-anchor:middle;pointer-events:none}
+
+/* WIREFRAME MOCKUP */
+.wireframe{
+  background:var(--surface-2);border:1px solid var(--border);border-radius:8px;
+  padding:16px;font-size:12px;color:var(--muted);
+}
+.wf-header{background:var(--border);height:36px;border-radius:6px;margin-bottom:12px;display:flex;align-items:center;padding:0 12px;font-weight:600;color:var(--fg-2)}
+.wf-block{background:var(--border);border-radius:4px;margin-bottom:8px}
+.wf-btn{
+  background:var(--teal);color:#fff;border-radius:6px;
+  padding:8px 16px;font-size:12px;font-weight:600;display:inline-block;margin-top:8px;
+}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  #hamburger{display:flex}
+  #sidebar{transform:translateX(-100%)}
+  #sidebar.open{transform:translateX(0)}
+  #content{margin-left:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  #overlay.show{display:block}
+  .hero-stats{grid-template-columns:1fr 1fr}
+  .grid-4,.grid-3{grid-template-columns:1fr 1fr}
+  .grid-2,.compare-table,.calc-output{grid-template-columns:1fr}
+  .ai-flow{flex-direction:column}
+  .ai-arrow{transform:rotate(90deg)}
+}
+@media(max-width:480px){
+  .grid-4,.grid-3,.grid-2{grid-template-columns:1fr}
+  .hero-stats{grid-template-columns:1fr}
+}
+
+/* PRESENTATION MODE */
+body.presentation #sidebar{display:none}
+body.presentation #content{margin-left:0}
+body.presentation #hamburger{display:none}
+</style>
+
+<!-- HAMBURGER -->
+<button id="hamburger" onclick="toggleSidebar()" aria-label="Menu">☰</button>
+<div id="overlay" onclick="toggleSidebar()"></div>
+
+<!-- SIDEBAR -->
+<nav id="sidebar">
+  <div id="sidebar-brand">
+    <div class="brand-logo">BVO</div>
+    <div class="brand-text">
+      <strong>Bionic VO</strong>
+      <span>AI Lead Generation Proposal</span>
+    </div>
+  </div>
+  <div class="confidential-badge">🔒 CONFIDENTIAL</div>
+  <ul id="nav-list">
+    <li><a href="#executive-summary"><span class="nav-num">1</span>Executive Summary</a></li>
+    <li><a href="#opportunity"><span class="nav-num">2</span>Business Opportunity</a></li>
+    <li><a href="#financial-situation"><span class="nav-num">3</span>Financial Situation</a></li>
+    <li><a href="#acquisition-cost"><span class="nav-num">4</span>Acquisition Costs</a></li>
+    <li><a href="#market-intelligence"><span class="nav-num">5</span>Market Intelligence</a></li>
+    <li><a href="#geographic-strategy"><span class="nav-num">6</span>Geographic Strategy</a></li>
+    <li><a href="#competitor-analysis"><span class="nav-num">7</span>Competitor Analysis</a></li>
+    <li><a href="#vendor-gallery"><span class="nav-num">8</span>Vendor Ad Gallery</a></li>
+    <li><a href="#creative-strategy"><span class="nav-num">9</span>Creative Strategy</a></li>
+    <li><a href="#landing-pages"><span class="nav-num">10</span>Landing Page Concepts</a></li>
+    <li><a href="#ai-architecture"><span class="nav-num">11</span>AI Architecture</a></li>
+    <li><a href="#tech-stack"><span class="nav-num">12</span>Technology Stack</a></li>
+    <li><a href="#financial-simulator"><span class="nav-num">13</span>Financial Simulator</a></li>
+    <li><a href="#roadmap"><span class="nav-num">14</span>Implementation Roadmap</a></li>
+    <li><a href="#compliance"><span class="nav-num">15</span>Compliance & Risk</a></li>
+    <li><a href="#commercialization"><span class="nav-num">16</span>Commercialization</a></li>
+    <li><a href="#meeting-workspace"><span class="nav-num">17</span>Meeting Workspace</a></li>
+    <li><a href="#supporting-docs"><span class="nav-num">18</span>Supporting Docs</a></li>
+  </ul>
+  <div id="sidebar-footer">
+    <button class="sidebar-btn" onclick="toggleDark()" id="theme-btn">🌙 Dark</button>
+    <button class="sidebar-btn" onclick="togglePresentation()">⛶ Present</button>
+  </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main id="content">
+
+<!-- SECTION 1: EXECUTIVE SUMMARY -->
+<section class="section" id="executive-summary">
+  <div class="section-header">
+    <div class="section-label">Proposal Overview</div>
+    <h1 class="section-title">AI-Powered Trucker IUL<br>Lead Generation Platform</h1>
+    <p class="section-desc">A data-driven proposal to reduce lead acquisition costs by 50–70% using AI automation, digital advertising, and intelligent lead qualification — presented to [Insurance Agent Partner] for discovery and pilot approval.</p>
+  </div>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="hero-stat-value">$80→$35</div><div class="hero-stat-label">CPL Reduction Target</div></div>
+    <div class="hero-stat"><div class="hero-stat-value">7 States</div><div class="hero-stat-label">Licensed &amp; Ready</div></div>
+    <div class="hero-stat"><div class="hero-stat-value">$1,000</div><div class="hero-stat-label">30-Day Pilot Budget</div></div>
+    <div class="hero-stat"><div class="hero-stat-value">$58K+</div><div class="hero-stat-label">Annual Savings Potential</div></div>
+  </div>
+</section>
+
+<!-- SECTION 2: OPPORTUNITY -->
+<section class="section" id="opportunity">
+  <div class="section-header">
+    <div class="section-label">02 · Business Opportunity</div>
+    <h2 class="section-title">The Market Gap</h2>
+    <p class="section-desc">Truck drivers are chronically underserved in the IUL market despite strong income profiles and urgent retirement planning needs. Existing providers rely on expensive, low-quality lead vendors.</p>
+  </div>
+  <div class="grid-3" style="margin-bottom:24px">
+    <div class="card">
+      <div style="font-size:28px;margin-bottom:10px">🚛</div>
+      <h3 style="font-size:15px;margin-bottom:8px">Underserved Market</h3>
+      <p style="font-size:13px;color:var(--muted)">IUL penetration among commercial truck drivers is less than 5% despite 3.5M+ drivers nationwide with strong, steady incomes and minimal retirement coverage.</p>
+    </div>
+    <div class="card">
+      <div style="font-size:28px;margin-bottom:10px">📉</div>
+      <h3 style="font-size:15px;margin-bottom:8px">Overpriced Lead Vendors</h3>
+      <p style="font-size:13px;color:var(--muted)">Current vendor charges $80/lead — 78% above industry average. Leads are recycled, cold, and poorly qualified. AI-generated leads from warm digital prospects cost $25–40.</p>
+    </div>
+    <div class="card">
+      <div style="font-size:28px;margin-bottom:10px">📈</div>
+      <h3 style="font-size:15px;margin-bottom:8px">Revenue Upside</h3>
+      <p style="font-size:13px;color:var(--muted)">Cutting CPL by 56% (from $80 to $35) while maintaining volume generates the same leads for $4,860 less per month — $58,320 saved annually — which can be reinvested into scale.</p>
+    </div>
+  </div>
+  <div class="chart-wrap">
+    <h4 style="margin-bottom:16px;font-size:14px">Cost Per Lead: Current vs. Industry vs. AI-Optimized</h4>
+    <canvas id="cplChart" height="80"></canvas>
+  </div>
+</section>
+
+<!-- SECTION 3: FINANCIAL SITUATION -->
+<section class="section" id="financial-situation">
+  <div class="section-header">
+    <div class="section-label">03 · Current Financial Situation</div>
+    <h2 class="section-title">The Business Case for Change</h2>
+    <p class="section-desc">Current income has declined significantly from peak levels. The monthly shortfall, combined with excessive lead costs, creates an urgent need for a more efficient acquisition strategy.</p>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <h3 style="font-size:14px;font-weight:600;margin-bottom:16px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em">Monthly Household P&L</h3>
+      <table>
+        <tr><td style="font-weight:500">Gross Monthly Income</td><td style="text-align:right;color:var(--green);font-weight:600">$11,000</td></tr>
+        <tr><td>Monthly Household Expenses</td><td style="text-align:right;color:var(--red)">($12,500)</td></tr>
+        <tr style="border-top:2px solid var(--border)"><td style="font-weight:700">Monthly Cash Shortfall</td><td style="text-align:right;color:var(--red);font-weight:700">($1,500)</td></tr>
+        <tr><td colspan="2" style="padding-top:16px;font-size:12px;color:var(--muted)">Income is down from $20,000+/month peak. Shortfall is covered by savings reserves currently depleting.</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h3 style="font-size:14px;font-weight:600;margin-bottom:16px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em">Lead Acquisition Cost Analysis</h3>
+      <table>
+        <tr><td>Cost Per Lead (Vendor)</td><td style="text-align:right;font-weight:600">$80.00</td></tr>
+        <tr><td>Monthly Lead Volume</td><td style="text-align:right">108 leads</td></tr>
+        <tr><td style="font-weight:500">Monthly Lead Spend</td><td style="text-align:right;color:var(--red);font-weight:600">$8,640</td></tr>
+        <tr><td style="font-weight:500">Annual Lead Spend</td><td style="text-align:right;color:var(--red);font-weight:600">$103,680</td></tr>
+        <tr><td>Target CPL (AI)</td><td style="text-align:right;color:var(--green);font-weight:600">$25–$40</td></tr>
+        <tr style="border-top:2px solid var(--border)"><td style="font-weight:700">Annual Savings Potential</td><td style="text-align:right;color:var(--green);font-weight:700">$58,320+</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 4: ACQUISITION COST -->
+<section class="section" id="acquisition-cost">
+  <div class="section-header">
+    <div class="section-label">04 · Acquisition Cost Analysis</div>
+    <h2 class="section-title">The Cost of Staying the Course</h2>
+    <p class="section-desc">At $80/lead, 68% of the gross lead spend is pure overpayment versus AI-optimized rates. The savings fund the entire technology build — multiple times over.</p>
+  </div>
+  <div class="grid-2" style="margin-bottom:24px">
+    <div class="chart-wrap">
+      <h4 style="font-size:13px;margin-bottom:14px">Monthly Lead Cost by CPL Scenario</h4>
+      <canvas id="costChart" height="160"></canvas>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:12px">
+        <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">At Current $80 CPL (108 leads)</div>
+        <div style="font-size:28px;font-weight:700;font-family:var(--font-display);color:var(--red)">$8,640/mo</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px">$103,680 annually</div>
+      </div>
+      <div class="card" style="margin-bottom:12px;border-color:var(--teal);box-shadow:0 0 0 2px rgba(8,127,121,.1)">
+        <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">At Target $35 CPL (same budget)</div>
+        <div style="font-size:28px;font-weight:700;font-family:var(--font-display);color:var(--teal)">247 leads/mo</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px">2.3× more leads for the same spend</div>
+      </div>
+      <div class="card" style="background:var(--green-light);border-color:var(--green)">
+        <div style="font-size:11px;color:var(--green);text-transform:uppercase;letter-spacing:.06em;font-weight:600;margin-bottom:8px">Annual Savings</div>
+        <div style="font-size:28px;font-weight:700;font-family:var(--font-display);color:var(--green)">$58,320</div>
+        <div style="font-size:12px;color:var(--green);margin-top:4px">Reinvested into scale = exponential growth</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 5: MARKET INTELLIGENCE -->
+<section class="section" id="market-intelligence">
+  <div class="section-header">
+    <div class="section-label">05 · Market Intelligence</div>
+    <h2 class="section-title">The Trucker IUL Opportunity</h2>
+    <p class="section-desc">Commercial truck drivers represent one of the highest-value, lowest-penetration segments for indexed universal life insurance in the United States.</p>
+  </div>
+  <div class="grid-4" style="margin-bottom:24px">
+    <div class="stat-card"><div class="stat-value">3.5M+</div><div class="stat-label">CDL Holders (US)</div></div>
+    <div class="stat-card"><div class="stat-value">$75K</div><div class="stat-label">Avg OTR Driver Income</div></div>
+    <div class="stat-card"><div class="stat-value">&lt;5%</div><div class="stat-label">IUL Market Penetration</div></div>
+    <div class="stat-card"><div class="stat-value">350K</div><div class="stat-label">Owner-Operators (Self-Emp)</div></div>
+  </div>
+  <div class="grid-3">
+    <div class="card card-sm">
+      <div class="badge badge-teal" style="margin-bottom:8px">Income Profile</div>
+      <h4 style="font-size:14px;margin-bottom:8px">Strong, Consistent Earnings</h4>
+      <ul style="font-size:13px;color:var(--fg-2);list-style:none">
+        <li style="padding:4px 0;border-bottom:1px solid var(--border)">OTR drivers: $65K–$85K/year</li>
+        <li style="padding:4px 0;border-bottom:1px solid var(--border)">Owner-operators: $80K–$150K/year</li>
+        <li style="padding:4px 0;border-bottom:1px solid var(--border)">Steady W-2 or 1099 income</li>
+        <li style="padding:4px 0">Benefits-poor — rarely get employer life insurance</li>
+      </ul>
+    </div>
+    <div class="card card-sm">
+      <div class="badge badge-teal" style="margin-bottom:8px">Digital Behavior</div>
+      <h4 style="font-size:14px;margin-bottom:8px">Mobile-First Audience</h4>
+      <ul style="font-size:13px;color:var(--fg-2);list-style:none">
+        <li style="padding:4px 0;border-bottom:1px solid var(--border)">High smartphone usage on the road</li>
+        <li style="padding:4px 0;border-bottom:1px solid var(--border)">Active in Facebook trucker groups (1M+ members)</li>
+        <li style="padding:4px 0;border-bottom:1px solid var(--border)">YouTube/podcast consumers during drives</li>
+        <li style="padding:4px 0">Peak engagement: 5–9am, 6–10pm local time</li>
+      </ul>
+    </div>
+    <div class="card card-sm">
+      <div class="badge badge-teal" style="margin-bottom:8px">Buying Triggers</div>
+      <h4 style="font-size:14px;margin-bottom:8px">High-Intent Moments</h4>
+      <ul style="font-size:13px;color:var(--fg-2);list-style:none">
+        <li style="padding:4px 0;border-bottom:1px solid var(--border)">New CDL / career start</li>
+        <li style="padding:4px 0;border-bottom:1px solid var(--border)">Going owner-operator (business formation)</li>
+        <li style="padding:4px 0;border-bottom:1px solid var(--border)">Age 35–50: retirement planning awareness</li>
+        <li style="padding:4px 0">Tax season: 1099 filers seeking deductions</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 6: GEOGRAPHIC STRATEGY -->
+<section class="section" id="geographic-strategy">
+  <div class="section-header">
+    <div class="section-label">06 · Geographic Strategy</div>
+    <h2 class="section-title">7-State Licensed Territory</h2>
+    <p class="section-desc">Texas is the designated pilot market due to the largest CDL driver population and favorable digital advertising density. Expansion follows a phased approach by population and CPL efficiency.</p>
+  </div>
+  <div class="grid-2">
+    <div>
+      <!-- Simplified State Grid Map -->
+      <svg id="state-map" viewBox="0 0 500 320" xmlns="http://www.w3.org/2000/svg" style="width:100%;background:var(--surface-2);border-radius:12px;border:1px solid var(--border)">
+        <!-- Row 1 -->
+        <rect x="260" y="30" width="60" height="40" rx="4" fill="#2D4A63" class="state-box" data-state="MD"/>
+        <text x="290" y="55" class="state-label">MD</text>
+        <!-- Row 2 -->
+        <rect x="195" y="80" width="60" height="40" rx="4" fill="var(--teal)" class="state-box" data-state="VA"/>
+        <text x="225" y="105" class="state-label">VA</text>
+        <rect x="260" y="80" width="60" height="40" rx="4" fill="#1A2F45" class="state-box"/>
+        <text x="290" y="105" fill="var(--muted)" style="font-size:11px;text-anchor:middle">DC</text>
+        <!-- Row 3 -->
+        <rect x="130" y="130" width="60" height="40" rx="4" fill="var(--teal)" class="state-box" data-state="NC"/>
+        <text x="160" y="155" class="state-label">NC</text>
+        <rect x="195" y="130" width="60" height="40" rx="4" fill="var(--teal)" class="state-box" data-state="SC"/>
+        <text x="225" y="155" class="state-label">SC</text>
+        <!-- Row 4 -->
+        <rect x="130" y="180" width="60" height="40" rx="4" fill="var(--teal)" class="state-box" data-state="GA"/>
+        <text x="160" y="205" class="state-label">GA</text>
+        <rect x="195" y="180" width="60" height="40" rx="4" fill="var(--teal)" class="state-box" data-state="FL"/>
+        <text x="225" y="205" class="state-label">FL</text>
+        <!-- TX - Pilot - large -->
+        <rect x="30" y="180" width="90" height="70" rx="4" fill="var(--amber)" class="state-box" data-state="TX"/>
+        <text x="75" y="210" class="state-label" style="font-size:14px">TX</text>
+        <text x="75" y="230" class="state-label" style="font-size:10px">★ PILOT</text>
+        <!-- Legend -->
+        <rect x="20" y="275" width="12" height="12" rx="2" fill="var(--amber)"/>
+        <text x="36" y="285" fill="currentColor" style="font-size:11px;fill:var(--fg)">Pilot State</text>
+        <rect x="120" y="275" width="12" height="12" rx="2" fill="var(--teal)"/>
+        <text x="136" y="285" fill="currentColor" style="font-size:11px;fill:var(--fg)">Phase 2–3</text>
+        <rect x="220" y="275" width="12" height="12" rx="2" fill="#2D4A63"/>
+        <text x="236" y="285" fill="currentColor" style="font-size:11px;fill:var(--fg)">Not Yet</text>
+      </svg>
+    </div>
+    <div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>State</th><th>CDL Drivers</th><th>Phase</th><th>Priority</th></tr></thead>
+          <tbody>
+            <tr><td><strong>TX</strong></td><td>285,000</td><td><span class="badge badge-pilot">Pilot</span></td><td>Immediate</td></tr>
+            <tr><td><strong>FL</strong></td><td>195,000</td><td><span class="badge badge-teal">Phase 2</span></td><td>Month 2</td></tr>
+            <tr><td><strong>GA</strong></td><td>145,000</td><td><span class="badge badge-teal">Phase 2</span></td><td>Month 2</td></tr>
+            <tr><td><strong>NC</strong></td><td>112,000</td><td><span class="badge" style="background:var(--surface-2);color:var(--muted)">Phase 3</span></td><td>Month 3</td></tr>
+            <tr><td><strong>VA</strong></td><td>98,000</td><td><span class="badge" style="background:var(--surface-2);color:var(--muted)">Phase 3</span></td><td>Month 3</td></tr>
+            <tr><td><strong>SC</strong></td><td>72,000</td><td><span class="badge" style="background:var(--surface-2);color:var(--muted)">Phase 3</span></td><td>Month 3</td></tr>
+            <tr><td><strong>MD</strong></td><td>68,000</td><td><span class="badge" style="background:var(--surface-2);color:var(--muted)">Phase 3</span></td><td>Month 3</td></tr>
+            <tr style="border-top:2px solid var(--border)"><td><strong>Total</strong></td><td><strong>975,000</strong></td><td colspan="2" style="color:var(--muted)">Full rollout by Day 90</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 7: COMPETITOR ANALYSIS -->
+<section class="section" id="competitor-analysis">
+  <div class="section-header">
+    <div class="section-label">07 · Competitor Analysis</div>
+    <h2 class="section-title">Competitive Landscape</h2>
+    <p class="section-desc">12 major competitors analyzed. No incumbent specifically targets truckers with an IUL-first, AI-optimized digital acquisition strategy — this is the white space.</p>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Company</th><th>Focus</th><th>Avg CPL</th><th>Digital Ads</th><th>IUL Specific</th><th>Trucker Focus</th><th>Threat</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>State Farm</strong></td><td>Multi-line</td><td>$65</td><td>High</td><td>No</td><td>No</td><td><span class="badge badge-med">Medium</span></td></tr>
+        <tr><td><strong>Allstate</strong></td><td>Multi-line</td><td>$72</td><td>High</td><td>No</td><td>No</td><td><span class="badge badge-med">Medium</span></td></tr>
+        <tr><td><strong>Farmers</strong></td><td>Multi-line</td><td>$68</td><td>Medium</td><td>No</td><td>No</td><td><span class="badge badge-low">Low</span></td></tr>
+        <tr><td><strong>Progressive</strong></td><td>Auto-focused</td><td>$45</td><td>Very High</td><td>No</td><td>No</td><td><span class="badge badge-low">Low</span></td></tr>
+        <tr><td><strong>TruStage</strong></td><td>Group/Credit Union</td><td>$38</td><td>Medium</td><td>No</td><td>No</td><td><span class="badge badge-med">Medium</span></td></tr>
+        <tr><td><strong>AmeriLife</strong></td><td>Life/Annuity</td><td>$52</td><td>Medium</td><td>Yes</td><td>No</td><td><span class="badge badge-high">High</span></td></tr>
+        <tr><td><strong>NFP</strong></td><td>Commercial</td><td>$85</td><td>Low</td><td>Yes</td><td>No</td><td><span class="badge badge-med">Medium</span></td></tr>
+        <tr><td><strong>Pacific Life</strong></td><td>IUL/WL</td><td>$95</td><td>Low</td><td>Yes</td><td>No</td><td><span class="badge badge-high">High</span></td></tr>
+        <tr><td><strong>North American</strong></td><td>IUL</td><td>$90</td><td>Low</td><td>Yes</td><td>No</td><td><span class="badge badge-high">High</span></td></tr>
+        <tr><td><strong>Mutual of Omaha</strong></td><td>Life</td><td>$78</td><td>Medium</td><td>Partial</td><td>No</td><td><span class="badge badge-med">Medium</span></td></tr>
+        <tr><td><strong>Transamerica</strong></td><td>Life/IUL</td><td>$82</td><td>Medium</td><td>Yes</td><td>No</td><td><span class="badge badge-high">High</span></td></tr>
+        <tr><td><strong>Penn Mutual</strong></td><td>Whole/IUL</td><td>$110</td><td>Low</td><td>Yes</td><td>No</td><td><span class="badge badge-med">Medium</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div style="margin-top:16px;padding:14px 18px;background:var(--teal-light);border-radius:8px;border:1px solid rgba(8,127,121,.2)">
+    <strong style="color:var(--teal)">Key Insight:</strong> <span style="font-size:13px;color:var(--fg-2)">Zero competitors combine (1) trucker-specific targeting + (2) IUL focus + (3) AI-optimized digital acquisition. This is the white space — first-mover advantage is real and defensible for 18–24 months.</span>
+  </div>
+</section>
+
+<!-- SECTION 8: VENDOR GALLERY -->
+<section class="section" id="vendor-gallery">
+  <div class="section-header">
+    <div class="section-label">08 · Vendor Ad Gallery</div>
+    <h2 class="section-title">Competitive Ad Analysis</h2>
+    <p class="section-desc">4 competitor ads analyzed for creative strategy, targeting approach, estimated CPL, and performance signals. These inform our differentiated creative approach.</p>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="video-thumb">
+        <div class="play-btn">▶</div>
+        <div style="position:absolute;bottom:8px;left:8px;font-size:10px;background:rgba(0,0,0,.5);color:#fff;padding:2px 6px;border-radius:3px">IMG_4398.mp4</div>
+      </div>
+      <h4 style="font-size:14px;margin-bottom:8px">Ad #1 — Direct Offer Approach</h4>
+      <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+        <span class="badge badge-med">Est. CPL: $65–80</span>
+        <span class="badge" style="background:var(--surface-2);color:var(--fg-2)">Meta/Facebook</span>
+      </div>
+      <ul style="font-size:12px;color:var(--fg-2);list-style:none">
+        <li style="padding:3px 0">✓ High production value</li>
+        <li style="padding:3px 0">✓ Direct "get a quote" CTA</li>
+        <li style="padding:3px 0">⚠ Broad, untargeted audience</li>
+        <li style="padding:3px 0">⚠ No trucker-specific hook</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="video-thumb">
+        <div class="play-btn">▶</div>
+        <div style="position:absolute;bottom:8px;left:8px;font-size:10px;background:rgba(0,0,0,.5);color:#fff;padding:2px 6px;border-radius:3px">IMG_4399.mp4</div>
+      </div>
+      <h4 style="font-size:14px;margin-bottom:8px">Ad #2 — Testimonial Style</h4>
+      <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+        <span class="badge badge-med">Est. CPL: $55–70</span>
+        <span class="badge" style="background:var(--surface-2);color:var(--fg-2)">Meta/Facebook</span>
+      </div>
+      <ul style="font-size:12px;color:var(--fg-2);list-style:none">
+        <li style="padding:3px 0">✓ Social proof focus</li>
+        <li style="padding:3px 0">✓ Driver demographic imagery</li>
+        <li style="padding:3px 0">⚠ Generic testimonial script</li>
+        <li style="padding:3px 0">⚠ No IUL-specific education</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="video-thumb">
+        <div class="play-btn">▶</div>
+        <div style="position:absolute;bottom:8px;left:8px;font-size:10px;background:rgba(0,0,0,.5);color:#fff;padding:2px 6px;border-radius:3px">IMG_4400.mp4</div>
+      </div>
+      <h4 style="font-size:14px;margin-bottom:8px">Ad #3 — Education First</h4>
+      <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+        <span class="badge badge-teal">Est. CPL: $45–60</span>
+        <span class="badge" style="background:var(--surface-2);color:var(--fg-2)">YouTube</span>
+      </div>
+      <ul style="font-size:12px;color:var(--fg-2);list-style:none">
+        <li style="padding:3px 0">✓ Value-first content approach</li>
+        <li style="padding:3px 0">✓ Longer form = qualified leads</li>
+        <li style="padding:3px 0">⚠ Lower click volume</li>
+        <li style="padding:3px 0">⚠ Requires larger content budget</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="video-thumb">
+        <div class="play-btn">▶</div>
+        <div style="position:absolute;bottom:8px;left:8px;font-size:10px;background:rgba(0,0,0,.5);color:#fff;padding:2px 6px;border-radius:3px">IMG_4401.mp4</div>
+      </div>
+      <h4 style="font-size:14px;margin-bottom:8px">Ad #4 — Urgency / FOMO</h4>
+      <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+        <span class="badge" style="background:var(--red-light);color:var(--red)">Est. CPL: $35–55</span>
+        <span class="badge" style="background:var(--surface-2);color:var(--fg-2)">Meta/Google</span>
+      </div>
+      <ul style="font-size:12px;color:var(--fg-2);list-style:none">
+        <li style="padding:3px 0">✓ High CTR / low CPC</li>
+        <li style="padding:3px 0">⚠ Low lead quality / high chargeback</li>
+        <li style="padding:3px 0">⚠ Time-limited claims create compliance risk</li>
+        <li style="padding:3px 0">⚠ Not recommended — quality concern</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 9: CREATIVE STRATEGY -->
+<section class="section" id="creative-strategy">
+  <div class="section-header">
+    <div class="section-label">09 · Advertising Creative Strategy</div>
+    <h2 class="section-title">6 Campaign Concepts</h2>
+    <p class="section-desc">Each campaign concept is designed around a specific trucker persona, platform behavior, and buying trigger. All comply with FTC and state insurance advertising guidelines.</p>
+  </div>
+  <div class="grid-3">
+    <div class="card card-sm">
+      <div style="font-size:24px;margin-bottom:8px">🛣️</div>
+      <h4 style="font-size:14px;margin-bottom:4px">The Road to Security</h4>
+      <div style="font-size:11px;color:var(--teal);margin-bottom:8px;font-weight:600">ASPIRATIONAL / LIFESTYLE</div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:10px;font-style:italic">"Your rig's insured. Are you?"</p>
+      <div style="font-size:12px;color:var(--fg-2)">OTR drivers 35–50 · Meta/Instagram · 40% budget · Est. CPL $30–45</div>
+    </div>
+    <div class="card card-sm">
+      <div style="font-size:24px;margin-bottom:8px">💰</div>
+      <h4 style="font-size:14px;margin-bottom:4px">Tax-Free Retirement</h4>
+      <div style="font-size:11px;color:var(--teal);margin-bottom:8px;font-weight:600">EDUCATION-FOCUSED</div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:10px;font-style:italic">"Save like a trucker, retire like a CEO"</p>
+      <div style="font-size:12px;color:var(--fg-2)">W-2/1099 earners · YouTube · 20% budget · Est. CPL $35–50</div>
+    </div>
+    <div class="card card-sm">
+      <div style="font-size:24px;margin-bottom:8px">🏢</div>
+      <h4 style="font-size:14px;margin-bottom:4px">Owner-Operator Protection</h4>
+      <div style="font-size:11px;color:var(--teal);margin-bottom:8px;font-weight:600">B2B / SELF-EMPLOYED</div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:10px;font-style:italic">"Your business depends on you"</p>
+      <div style="font-size:12px;color:var(--fg-2)">Owner-operators · Google/Meta · 15% budget · Est. CPL $40–55</div>
+    </div>
+    <div class="card card-sm">
+      <div style="font-size:24px;margin-bottom:8px">👨‍👩‍👧</div>
+      <h4 style="font-size:14px;margin-bottom:4px">Family First on the Road</h4>
+      <div style="font-size:11px;color:var(--teal);margin-bottom:8px;font-weight:600">EMOTIONAL / PROTECTION</div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:10px;font-style:italic">"Who drives your family's future?"</p>
+      <div style="font-size:12px;color:var(--fg-2)">Married drivers with children · Meta · 15% budget · Est. CPL $35–45</div>
+    </div>
+    <div class="card card-sm">
+      <div style="font-size:24px;margin-bottom:8px">📋</div>
+      <h4 style="font-size:14px;margin-bottom:4px">The 1099 Advantage</h4>
+      <div style="font-size:11px;color:var(--teal);margin-bottom:8px;font-weight:600">TAX STRATEGY</div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:10px;font-style:italic">"Turn your 1099 income into tax-free wealth"</p>
+      <div style="font-size:12px;color:var(--fg-2)">1099 contractors · Google Search · 5% budget · Est. CPL $25–35</div>
+    </div>
+    <div class="card card-sm">
+      <div style="font-size:24px;margin-bottom:8px">🚨</div>
+      <h4 style="font-size:14px;margin-bottom:4px">Retirement Rescue</h4>
+      <div style="font-size:11px;color:var(--teal);margin-bottom:8px;font-weight:600">PROBLEM / SOLUTION</div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:10px;font-style:italic">"Most truckers retire broke. Here's why that changes today"</p>
+      <div style="font-size:12px;color:var(--fg-2)">Drivers 45–60 · Meta Video · 5% budget · Est. CPL $30–40</div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 10: LANDING PAGES -->
+<section class="section" id="landing-pages">
+  <div class="section-header">
+    <div class="section-label">10 · Consumer Landing Page Concepts</div>
+    <h2 class="section-title">3 Conversion-Optimized LP Concepts</h2>
+    <p class="section-desc">Each landing page concept is designed to maximize lead quality by filtering for intent before collecting contact information. These are wireframe concepts — not live consumer-facing pages.</p>
+  </div>
+  <div class="grid-3">
+    <div class="card">
+      <div class="wireframe">
+        <div class="wf-header">🧮 IUL Savings Calculator</div>
+        <div class="wf-block" style="height:40px;display:flex;align-items:center;padding:0 10px;font-size:12px;color:var(--muted)">Headline: "See How Much Tax-Free Cash You Could Have"</div>
+        <div class="wf-block" style="height:60px;padding:8px;font-size:11px;color:var(--muted)">Slider: Monthly income → Estimated IUL cash value at 65</div>
+        <div class="wf-block" style="height:40px;padding:8px;font-size:11px;color:var(--muted)">Form: Name, Phone, Best time to call</div>
+        <div class="wf-btn">Get My Free Analysis</div>
+      </div>
+      <div style="margin-top:12px;font-size:12px;color:var(--muted)">
+        <strong style="color:var(--fg-2)">Why it works:</strong> Interactive calculator creates engagement before lead capture. High intent filtering.
+      </div>
+    </div>
+    <div class="card">
+      <div class="wireframe">
+        <div class="wf-header">🎬 Video Sales Letter</div>
+        <div class="wf-block" style="height:60px;display:flex;align-items:center;justify-content:center;font-size:20px">▶ 4:32</div>
+        <div class="wf-block" style="height:36px;padding:8px;font-size:11px;color:var(--muted)">Subhead: "Watch before this offer expires"</div>
+        <div class="wf-block" style="height:40px;padding:8px;font-size:11px;color:var(--muted)">Form: Name, Phone (appears at 2:00 mark)</div>
+        <div class="wf-btn">Claim My Free Strategy Call</div>
+      </div>
+      <div style="margin-top:12px;font-size:12px;color:var(--muted)">
+        <strong style="color:var(--fg-2)">Why it works:</strong> Pre-educated leads who watch the full VSL have 3× higher close rates.
+      </div>
+    </div>
+    <div class="card">
+      <div class="wireframe">
+        <div class="wf-header">📊 IUL vs. 401k Comparison</div>
+        <div class="wf-block" style="height:80px;padding:8px;font-size:11px;color:var(--muted)">
+          Comparison table: IUL ✓ Tax-free growth ✓ No RMDs ✓ Death benefit<br>
+          401k ✗ Taxed at withdrawal ✗ RMDs at 73 ✗ No protection
+        </div>
+        <div class="wf-block" style="height:36px;padding:8px;font-size:11px;color:var(--muted)">Form: Name, Phone</div>
+        <div class="wf-btn">Show Me My IUL Options</div>
+      </div>
+      <div style="margin-top:12px;font-size:12px;color:var(--muted)">
+        <strong style="color:var(--fg-2)">Why it works:</strong> Education-first approach disqualifies non-buyers upfront, improving appointment show rates.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 11: AI ARCHITECTURE -->
+<section class="section" id="ai-architecture">
+  <div class="section-header">
+    <div class="section-label">11 · AI Architecture</div>
+    <h2 class="section-title">10-Agent Automation Pipeline</h2>
+    <p class="section-desc">A multi-agent AI system handles lead intake through appointment booking with minimal human intervention. Agents 9 &amp; 10 run continuously as a monitoring and optimization layer.</p>
+  </div>
+  <div class="ai-flow" style="margin-bottom:24px">
+    <div class="ai-agent">
+      <div class="ai-agent-num">1</div>
+      <div class="ai-agent-name">Lead Intake</div>
+      <div class="ai-agent-desc">Web form processing, dedup check, CRM insert</div>
+    </div>
+    <div class="ai-arrow">→</div>
+    <div class="ai-agent">
+      <div class="ai-agent-num">2</div>
+      <div class="ai-agent-name">Qualification</div>
+      <div class="ai-agent-desc">0–100 lead score based on 12 criteria</div>
+    </div>
+    <div class="ai-arrow">→</div>
+    <div class="ai-agent">
+      <div class="ai-agent-num">3</div>
+      <div class="ai-agent-name">Data Enrichment</div>
+      <div class="ai-agent-desc">CDL status, income tier, credit band append</div>
+    </div>
+    <div class="ai-arrow">→</div>
+    <div class="ai-agent">
+      <div class="ai-agent-num">4</div>
+      <div class="ai-agent-name">Compliance Screen</div>
+      <div class="ai-agent-desc">TCPA consent, CAN-SPAM, state rules check</div>
+    </div>
+  </div>
+  <div class="ai-flow" style="margin-bottom:24px">
+    <div class="ai-agent">
+      <div class="ai-agent-num">5</div>
+      <div class="ai-agent-name">Personalization</div>
+      <div class="ai-agent-desc">Custom email/SMS sequences by persona</div>
+    </div>
+    <div class="ai-arrow">→</div>
+    <div class="ai-agent">
+      <div class="ai-agent-num">6</div>
+      <div class="ai-agent-name">Outreach Scheduling</div>
+      <div class="ai-agent-desc">Optimal contact time prediction by region</div>
+    </div>
+    <div class="ai-arrow">→</div>
+    <div class="ai-agent">
+      <div class="ai-agent-num">7</div>
+      <div class="ai-agent-name">Conversation</div>
+      <div class="ai-agent-desc">AI-driven SMS/email follow-up loop</div>
+    </div>
+    <div class="ai-arrow">→</div>
+    <div class="ai-agent">
+      <div class="ai-agent-num">8</div>
+      <div class="ai-agent-name">Appointment Booking</div>
+      <div class="ai-agent-desc">Calendar sync, confirmations, reminders</div>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+    <div class="card" style="border-color:var(--teal);background:var(--teal-light)">
+      <div class="ai-agent-num" style="background:var(--navy)">9</div>
+      <div class="ai-agent-name">Analytics Agent</div>
+      <div class="ai-agent-desc" style="margin-top:4px;color:var(--teal)">CPL tracking, conversion rates, attribution reporting, ROI by campaign</div>
+    </div>
+    <div class="card" style="border-color:var(--teal);background:var(--teal-light)">
+      <div class="ai-agent-num" style="background:var(--navy)">10</div>
+      <div class="ai-agent-name">Optimization Agent</div>
+      <div class="ai-agent-desc" style="margin-top:4px;color:var(--teal)">A/B test signals, bid adjustments, budget reallocation, creative refresh triggers</div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 12: TECH STACK -->
+<section class="section" id="tech-stack">
+  <div class="section-header">
+    <div class="section-label">12 · Technology Stack</div>
+    <h2 class="section-title">Platform Architecture</h2>
+    <p class="section-desc">Purpose-built stack using best-in-class tools. Total pilot-phase cost: ~$250/month in SaaS tools, bundled within the $1,000 budget allocation.</p>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <h4 style="font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:14px">Lead Generation</h4>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;align-items:center;gap:10px;font-size:13px"><span style="font-size:18px">📘</span><div><strong>Meta Ads (Facebook/Instagram)</strong><br><span style="color:var(--muted);font-size:12px">Primary channel — trucker interest targeting, $600/mo pilot</span></div></div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:13px"><span style="font-size:18px">🔍</span><div><strong>Google Search Ads</strong><br><span style="color:var(--muted);font-size:12px">Intent-based keywords — IUL, life insurance for truckers, $150/mo pilot</span></div></div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:13px"><span style="font-size:18px">▶️</span><div><strong>YouTube Pre-Roll</strong><br><span style="color:var(--muted);font-size:12px">Video creative — trucker lifestyle channels, Phase 2</span></div></div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:13px"><span style="font-size:18px">⚡</span><div><strong>Zapier / Make</strong><br><span style="color:var(--muted);font-size:12px">Lead webhook routing from ad platforms to CRM</span></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h4 style="font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:14px">CRM &amp; Automation</h4>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;align-items:center;gap:10px;font-size:13px"><span style="font-size:18px">🚀</span><div><strong>GoHighLevel</strong><br><span style="color:var(--muted);font-size:12px">All-in-one CRM, SMS, email, calendar, pipeline — $97/mo</span></div></div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:13px"><span style="font-size:18px">💬</span><div><strong>Twilio SMS</strong><br><span style="color:var(--muted);font-size:12px">Programmatic SMS outreach — TCPA-compliant opt-in flow</span></div></div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:13px"><span style="font-size:18px">📧</span><div><strong>SendGrid</strong><br><span style="color:var(--muted);font-size:12px">Transactional and marketing email delivery</span></div></div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:13px"><span style="font-size:18px">📅</span><div><strong>Calendly / GHL Calendar</strong><br><span style="color:var(--muted);font-size:12px">Automated appointment booking with reminders</span></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h4 style="font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:14px">AI / ML Layer</h4>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;align-items:center;gap:10px;font-size:13px"><span style="font-size:18px">🤖</span><div><strong>Claude API (Anthropic)</strong><br><span style="color:var(--muted);font-size:12px">Lead qualification, personalization, conversation agents</span></div></div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:13px"><span style="font-size:18px">💡</span><div><strong>OpenAI GPT-4</strong><br><span style="color:var(--muted);font-size:12px">Creative optimization, A/B copy generation</span></div></div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:13px"><span style="font-size:18px">🗄️</span><div><strong>Pinecone (Vector DB)</strong><br><span style="color:var(--muted);font-size:12px">Lead similarity search, lookalike modeling</span></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h4 style="font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:14px">Analytics &amp; BI</h4>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;align-items:center;gap:10px;font-size:13px"><span style="font-size:18px">📊</span><div><strong>Google Analytics 4</strong><br><span style="color:var(--muted);font-size:12px">Landing page behavior, conversion events, attribution</span></div></div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:13px"><span style="font-size:18px">📈</span><div><strong>Looker Studio</strong><br><span style="color:var(--muted);font-size:12px">CPL, pipeline, ROI dashboards — free with GA4</span></div></div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:13px"><span style="font-size:18px">🔥</span><div><strong>Mixpanel</strong><br><span style="color:var(--muted);font-size:12px">Lead funnel drop-off analysis, A/B test measurement</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 13: FINANCIAL SIMULATOR -->
+<section class="section" id="financial-simulator">
+  <div class="section-header">
+    <div class="section-label">13 · Financial Simulator</div>
+    <h2 class="section-title">Interactive ROI Calculator</h2>
+    <p class="section-desc">Adjust the sliders to model different scenarios. All outputs update in real time. This is the core business case model for the pilot and scale phases.</p>
+  </div>
+  <div class="grid-2">
+    <div class="card" id="calc-inputs">
+      <h4 style="font-size:14px;margin-bottom:20px;font-weight:600">Campaign Parameters</h4>
+      <div class="slider-row">
+        <div class="slider-label"><span>Monthly Ad Budget</span><span class="slider-value" id="v-budget">$1,000</span></div>
+        <input type="range" id="s-budget" min="500" max="5000" step="100" value="1000" oninput="calcUpdate()">
+      </div>
+      <div class="slider-row">
+        <div class="slider-label"><span>Cost Per Lead (CPL)</span><span class="slider-value" id="v-cpl">$35</span></div>
+        <input type="range" id="s-cpl" min="10" max="80" step="5" value="35" oninput="calcUpdate()">
+      </div>
+      <div class="slider-row">
+        <div class="slider-label"><span>Lead → Appointment Rate</span><span class="slider-value" id="v-appt">20%</span></div>
+        <input type="range" id="s-appt" min="5" max="40" step="1" value="20" oninput="calcUpdate()">
+      </div>
+      <div class="slider-row">
+        <div class="slider-label"><span>Appointment → Close Rate</span><span class="slider-value" id="v-close">25%</span></div>
+        <input type="range" id="s-close" min="10" max="50" step="1" value="25" oninput="calcUpdate()">
+      </div>
+      <div class="slider-row">
+        <div class="slider-label"><span>Avg Commission / Policy</span><span class="slider-value" id="v-comm">$1,200</span></div>
+        <input type="range" id="s-comm" min="500" max="3000" step="100" value="1200" oninput="calcUpdate()">
+      </div>
+      <div class="slider-row">
+        <div class="slider-label"><span>Chargeback Rate</span><span class="slider-value" id="v-cb">10%</span></div>
+        <input type="range" id="s-cb" min="0" max="30" step="1" value="10" oninput="calcUpdate()">
+      </div>
+    </div>
+    <div>
+      <div class="calc-output" id="calc-outputs">
+        <div class="calc-metric"><div class="calc-metric-label">Monthly Leads</div><div class="calc-metric-value" id="o-leads">29</div></div>
+        <div class="calc-metric"><div class="calc-metric-label">Monthly Appointments</div><div class="calc-metric-value" id="o-appts">6</div></div>
+        <div class="calc-metric"><div class="calc-metric-label">Monthly Closes</div><div class="calc-metric-value" id="o-closes">1.4</div></div>
+        <div class="calc-metric highlight"><div class="calc-metric-label">Gross Monthly Commission</div><div class="calc-metric-value" id="o-gross">$1,714</div></div>
+        <div class="calc-metric"><div class="calc-metric-label">Monthly Chargebacks</div><div class="calc-metric-value" id="o-cb">($171)</div></div>
+        <div class="calc-metric highlight"><div class="calc-metric-label">Net Monthly Commission</div><div class="calc-metric-value" id="o-net">$1,543</div></div>
+        <div class="calc-metric positive"><div class="calc-metric-label">Monthly ROI</div><div class="calc-metric-value" id="o-roi">54%</div></div>
+        <div class="calc-metric positive"><div class="calc-metric-label">Annual Net Commission</div><div class="calc-metric-value" id="o-annual">$18,514</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="chart-wrap" style="margin-top:20px">
+    <h4 style="font-size:13px;margin-bottom:14px">Net Monthly Profit by CPL (at current settings)</h4>
+    <canvas id="roiChart" height="80"></canvas>
+  </div>
+  <h4 style="font-size:14px;font-weight:600;margin:24px 0 12px">Current Setup vs. AI-Optimized — Side by Side</h4>
+  <div class="compare-table">
+    <div class="compare-col">
+      <div class="compare-header current">📋 Current Setup (Vendor Leads)</div>
+      <div class="compare-row"><span>CPL</span><strong>$80</strong></div>
+      <div class="compare-row"><span>Monthly Budget</span><strong>$8,640</strong></div>
+      <div class="compare-row"><span>Leads / Month</span><strong>108</strong></div>
+      <div class="compare-row"><span>Appointments (20%)</span><strong>22</strong></div>
+      <div class="compare-row"><span>Closes (25%)</span><strong>5.4</strong></div>
+      <div class="compare-row"><span>Gross Commission</span><strong>$6,480</strong></div>
+      <div class="compare-row"><span>Net (after 10% CB)</span><strong>$5,832</strong></div>
+      <div class="compare-row" style="background:var(--red-light)"><span>ROI</span><strong style="color:var(--red)">-33%</strong></div>
+    </div>
+    <div class="compare-col highlight">
+      <div class="compare-header optimized">🚀 AI-Optimized (Same Budget)</div>
+      <div class="compare-row"><span>CPL</span><div class="value">$35</div></div>
+      <div class="compare-row"><span>Monthly Budget</span><div class="value">$8,640</div></div>
+      <div class="compare-row"><span>Leads / Month</span><div class="value">247</div></div>
+      <div class="compare-row"><span>Appointments (20%)</span><div class="value">49</div></div>
+      <div class="compare-row"><span>Closes (25%)</span><div class="value">12.4</div></div>
+      <div class="compare-row"><span>Gross Commission</span><div class="value">$14,857</div></div>
+      <div class="compare-row"><span>Net (after 10% CB)</span><div class="value">$13,371</div></div>
+      <div class="compare-row" style="background:var(--green-light)"><span>ROI</span><div class="value" style="color:var(--green)">+55%</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 14: ROADMAP -->
+<section class="section" id="roadmap">
+  <div class="section-header">
+    <div class="section-label">14 · Implementation Roadmap</div>
+    <h2 class="section-title">30-Day POC → 90-Day Scale</h2>
+    <p class="section-desc">A phased approach that validates the core thesis with minimal capital before committing to full-scale operations across all 7 licensed states.</p>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <h3 style="font-size:16px;margin-bottom:4px">30-Day Proof of Concept</h3>
+      <div style="font-size:12px;color:var(--teal);margin-bottom:20px;font-weight:600">$1,000 Budget · Texas Only · Target: 25–40 Leads, CPL ≤$40</div>
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-week">Week 1 · Setup</div>
+          <div class="tl-title">Infrastructure &amp; Tracking</div>
+          <ul class="tl-tasks">
+            <li>Meta pixel + landing page deployment</li>
+            <li>GHL CRM configuration &amp; pipeline setup</li>
+            <li>Conversion tracking &amp; UTM parameters</li>
+            <li>Creative assets: 2 video ads + 2 static</li>
+          </ul>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-week">Week 2 · Launch</div>
+          <div class="tl-title">First Campaigns Live</div>
+          <ul class="tl-tasks">
+            <li>Meta campaigns launch ($600 total)</li>
+            <li>Google Search ads launch ($150)</li>
+            <li>A/B test 2 creative variants</li>
+            <li>Activate lead intake automation</li>
+          </ul>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-week">Week 3 · Optimize</div>
+          <div class="tl-title">Kill Underperformers, Scale Winners</div>
+          <ul class="tl-tasks">
+            <li>Pause ads with CPL &gt;$60</li>
+            <li>Scale budget to winning creative 2×</li>
+            <li>Test 1 new audience segment</li>
+            <li>Build AI qualification rules v1</li>
+          </ul>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot" style="background:var(--amber)"></div>
+          <div class="tl-week">Week 4 · Analyze</div>
+          <div class="tl-title">Report &amp; Decision Point</div>
+          <ul class="tl-tasks">
+            <li>Full CPL, quality, ROI report</li>
+            <li>Compare vs. vendor performance</li>
+            <li>Go/No-Go: expand to Phase 2?</li>
+            <li>Activate AI automation pipeline v1</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:16px;margin-bottom:4px">90-Day Scale Plan</h3>
+      <div style="font-size:12px;color:var(--teal);margin-bottom:20px;font-weight:600">7-State Expansion · Full AI Automation · Commercialization Decision</div>
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-week">Month 1</div>
+          <div class="tl-title">POC — Texas Pilot</div>
+          <ul class="tl-tasks">
+            <li>Execute 30-day POC as described</li>
+            <li>Validate CPL, quality, conversion</li>
+          </ul>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-week">Month 2</div>
+          <div class="tl-title">Expand → GA, FL · AI Automation</div>
+          <ul class="tl-tasks">
+            <li>Launch campaigns in GA and FL</li>
+            <li>Add YouTube pre-roll video ads</li>
+            <li>Deploy AI agents 1–6 (intake through scheduling)</li>
+            <li>Increase budget to $3,000–5,000/mo</li>
+          </ul>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-week">Month 3</div>
+          <div class="tl-title">Full 7-State · Commercialization Go/No-Go</div>
+          <ul class="tl-tasks">
+            <li>Launch NC, VA, SC, MD campaigns</li>
+            <li>Full 10-agent pipeline operational</li>
+            <li>ROI reporting &amp; attribution dashboard</li>
+            <li>Evaluate licensing to other agents (Phase 2)</li>
+          </ul>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot" style="background:var(--amber)"></div>
+          <div class="tl-week">Day 90 Targets</div>
+          <div class="tl-title">Success Metrics</div>
+          <ul class="tl-tasks">
+            <li>CPL ≤ $40 sustained (stretch: ≤$25)</li>
+            <li>50+ leads/month per state average</li>
+            <li>10+ policies/month in pipeline</li>
+            <li>Positive ROI on ad spend</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 15: COMPLIANCE -->
+<section class="section" id="compliance">
+  <div class="section-header">
+    <div class="section-label">15 · Compliance &amp; Risk</div>
+    <h2 class="section-title">Risk Management Framework</h2>
+    <p class="section-desc">All campaigns and AI automation systems will be built to comply with applicable federal and state regulations. Compliance review is a gate on every new creative and automation before launch.</p>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="badge badge-med" style="margin-bottom:10px">Medium Risk</div>
+      <h4 style="font-size:14px;margin-bottom:8px">Advertising Compliance</h4>
+      <p style="font-size:13px;color:var(--fg-2);margin-bottom:10px">FTC guidelines, CAN-SPAM, Meta/Google platform policies. All ad copy must include required disclosures; no false urgency or misleading claims.</p>
+      <div style="font-size:12px;color:var(--muted)"><strong>Mitigation:</strong> Pre-screen all ad copy with compliance checklist before publishing. Use FTC-compliant disclosure language.</div>
+    </div>
+    <div class="card">
+      <div class="badge badge-low" style="margin-bottom:10px">Low Risk</div>
+      <h4 style="font-size:14px;margin-bottom:8px">Insurance Licensing</h4>
+      <p style="font-size:13px;color:var(--fg-2);margin-bottom:10px">Active licenses in TX, GA, FL, NC, SC, VA, MD. SOA (Scope of Appointment) requirements vary by state. Must be licensed before running ads in each state.</p>
+      <div style="font-size:12px;color:var(--muted)"><strong>Mitigation:</strong> Pre-verified licensing. State-specific ad targeting ensures leads only come from licensed states.</div>
+    </div>
+    <div class="card">
+      <div class="badge badge-high" style="margin-bottom:10px">High Risk</div>
+      <h4 style="font-size:14px;margin-bottom:8px">Data Privacy (TCPA / CCPA)</h4>
+      <p style="font-size:13px;color:var(--fg-2);margin-bottom:10px">TCPA requires explicit written consent before SMS/calls. CCPA applies to CA residents (not currently targeting CA). All lead forms must include opt-in language.</p>
+      <div style="font-size:12px;color:var(--muted)"><strong>Mitigation:</strong> Explicit opt-in checkbox on all forms. Consent logged with timestamp and IP. DNC registry scrubbing. No purchased lists.</div>
+    </div>
+    <div class="card">
+      <div class="badge badge-med" style="margin-bottom:10px">Medium Risk</div>
+      <h4 style="font-size:14px;margin-bottom:8px">AI Automation Risk</h4>
+      <p style="font-size:13px;color:var(--fg-2);margin-bottom:10px">AI agents could send incorrect or non-compliant messages at scale. Hallucinations or stale data could lead to inaccurate policy representations.</p>
+      <div style="font-size:12px;color:var(--muted)"><strong>Mitigation:</strong> Human review gate on all outreach templates. Agents use pre-approved script library. No AI-generated product quotations without agent review.</div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 16: COMMERCIALIZATION -->
+<section class="section" id="commercialization">
+  <div class="section-header">
+    <div class="section-label">16 · Commercialization Opportunity</div>
+    <h2 class="section-title">Beyond Internal Use</h2>
+    <p class="section-desc">If the pilot proves the AI lead gen model, the system itself becomes a licensable product — turning a cost center into a revenue center for the broader insurance agent market.</p>
+  </div>
+  <div class="grid-3">
+    <div class="card" style="border-top:3px solid var(--teal)">
+      <div style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--teal);font-weight:600;margin-bottom:12px">Phase 1 · Months 1–6</div>
+      <h4 style="font-size:16px;margin-bottom:8px">Internal Use</h4>
+      <p style="font-size:13px;color:var(--fg-2);margin-bottom:16px">Build and validate the system using own book of business as the test case. Focus: prove CPL, conversion rates, and ROI before any external commitments.</p>
+      <div style="font-size:13px">
+        <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)"><span style="color:var(--muted)">Target policies/year</span><strong>50–100</strong></div>
+        <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)"><span style="color:var(--muted)">Revenue impact</span><strong style="color:var(--green)">$60K–$120K</strong></div>
+        <div style="display:flex;justify-content:space-between;padding:6px 0"><span style="color:var(--muted)">Platform cost</span><strong>$250–500/mo</strong></div>
+      </div>
+    </div>
+    <div class="card" style="border-top:3px solid var(--navy)">
+      <div style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--navy-3);font-weight:600;margin-bottom:12px">Phase 2 · Months 7–18</div>
+      <h4 style="font-size:16px;margin-bottom:8px">Agent Network Licensing</h4>
+      <p style="font-size:13px;color:var(--fg-2);margin-bottom:16px">License the proven lead gen system to 5–10 other life insurance agents on a monthly subscription. White-label dashboard, campaign management, lead delivery.</p>
+      <div style="font-size:13px">
+        <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)"><span style="color:var(--muted)">Target clients</span><strong>5–10 agents</strong></div>
+        <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)"><span style="color:var(--muted)">SaaS fee</span><strong>$500–1,000/mo</strong></div>
+        <div style="display:flex;justify-content:space-between;padding:6px 0"><span style="color:var(--muted)">ARR potential</span><strong style="color:var(--green)">$30K–$120K</strong></div>
+      </div>
+    </div>
+    <div class="card" style="border-top:3px solid var(--amber)">
+      <div style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--amber);font-weight:600;margin-bottom:12px">Phase 3 · Year 2+</div>
+      <h4 style="font-size:16px;margin-bottom:8px">White Label Platform</h4>
+      <p style="font-size:13px;color:var(--fg-2);margin-bottom:16px">Full platform licensing to IMOs, FMOs, or insurance agencies. Potential acquisition target for lead aggregators or insurtech companies.</p>
+      <div style="font-size:13px">
+        <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)"><span style="color:var(--muted)">Target market</span><strong>IMOs/FMOs</strong></div>
+        <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)"><span style="color:var(--muted)">ARR target</span><strong style="color:var(--green)">$500K–$2M</strong></div>
+        <div style="display:flex;justify-content:space-between;padding:6px 0"><span style="color:var(--muted)">Exit potential</span><strong>Acquisition</strong></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 17: MEETING WORKSPACE -->
+<section class="section" id="meeting-workspace">
+  <div class="section-header">
+    <div class="section-label">17 · Meeting Workspace</div>
+    <h2 class="section-title">Discovery Meeting Tools</h2>
+    <p class="section-desc">Notes, decisions, and action items from this meeting. All data saves automatically in your browser. Use Export to copy your notes anywhere.</p>
+  </div>
+  <div class="card">
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="switchTab('notes',this)">📝 Notes</button>
+      <button class="tab-btn" onclick="switchTab('decisions',this)">✅ Key Decisions</button>
+      <button class="tab-btn" onclick="switchTab('actions',this)">🎯 Action Items</button>
+    </div>
+    <div id="tab-notes" class="tab-pane active">
+      <textarea id="meeting-notes" placeholder="Type meeting notes here… (auto-saved)" style="width:100%;min-height:200px;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);color:var(--fg);font-family:var(--font-body);font-size:13px;resize:vertical;line-height:1.6" oninput="saveNotes()"></textarea>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button onclick="exportNotes()" style="padding:7px 14px;background:var(--teal);color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:13px">📋 Copy Notes</button>
+        <button onclick="clearNotes()" style="padding:7px 14px;background:var(--surface-2);color:var(--muted);border:1px solid var(--border);border-radius:6px;cursor:pointer;font-size:13px">Clear</button>
+      </div>
+    </div>
+    <div id="tab-decisions" class="tab-pane">
+      <div id="decision-list" style="display:flex;flex-direction:column;gap:10px">
+        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px"><input type="checkbox" id="d1" onchange="saveDecisions()" style="width:16px;height:16px;accent-color:var(--teal)"><span>Approve $1,000 pilot budget</span></label>
+        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px"><input type="checkbox" id="d2" onchange="saveDecisions()" style="width:16px;height:16px;accent-color:var(--teal)"><span>Confirm Texas as pilot state</span></label>
+        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px"><input type="checkbox" id="d3" onchange="saveDecisions()" style="width:16px;height:16px;accent-color:var(--teal)"><span>Select CRM platform (GoHighLevel vs HubSpot)</span></label>
+        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px"><input type="checkbox" id="d4" onchange="saveDecisions()" style="width:16px;height:16px;accent-color:var(--teal)"><span>Set 30-day pilot check-in date</span></label>
+        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px"><input type="checkbox" id="d5" onchange="saveDecisions()" style="width:16px;height:16px;accent-color:var(--teal)"><span>Define success metrics (CPL target, min leads)</span></label>
+        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px"><input type="checkbox" id="d6" onchange="saveDecisions()" style="width:16px;height:16px;accent-color:var(--teal)"><span>Agree on revenue sharing / partnership structure</span></label>
+        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px"><input type="checkbox" id="d7" onchange="saveDecisions()" style="width:16px;height:16px;accent-color:var(--teal)"><span>Review compliance requirements together</span></label>
+      </div>
+    </div>
+    <div id="tab-actions" class="tab-pane">
+      <div style="display:flex;gap:8px;margin-bottom:12px">
+        <input type="text" id="new-action" placeholder="Add action item…" style="flex:1;padding:8px 12px;border:1px solid var(--border);border-radius:6px;background:var(--surface-2);color:var(--fg);font-size:13px;font-family:var(--font-body)">
+        <input type="text" id="new-owner" placeholder="Owner" style="width:100px;padding:8px 12px;border:1px solid var(--border);border-radius:6px;background:var(--surface-2);color:var(--fg);font-size:13px;font-family:var(--font-body)">
+        <button onclick="addAction()" style="padding:8px 14px;background:var(--teal);color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:13px">+ Add</button>
+      </div>
+      <div id="action-list"></div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 18: SUPPORTING DOCS -->
+<section class="section" id="supporting-docs">
+  <div class="section-header">
+    <div class="section-label">18 · Supporting Documents</div>
+    <h2 class="section-title">Reference Materials</h2>
+    <p class="section-desc">Documents referenced in this proposal. Request access to any item or schedule a follow-up for detailed review.</p>
+  </div>
+  <div class="grid-3">
+    <div class="card card-sm">
+      <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:10px">
+        <span style="font-size:28px">📊</span>
+        <span class="badge badge-teal">Spreadsheet</span>
+      </div>
+      <h4 style="font-size:14px;margin-bottom:6px">IUL Product Comparison Matrix</h4>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:12px">Side-by-side comparison of top IUL products by carrier, indexed cap rates, floor, fees, and trucker suitability.</p>
+      <button class="sidebar-btn" style="width:100%;color:var(--teal);border-color:var(--teal)">Request</button>
+    </div>
+    <div class="card card-sm">
+      <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:10px">
+        <span style="font-size:28px">📋</span>
+        <span class="badge badge-teal">Document</span>
+      </div>
+      <h4 style="font-size:14px;margin-bottom:6px">State Licensing Documentation</h4>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:12px">Active license certificates for TX, GA, FL, NC, SC, VA, MD. E&amp;O coverage documentation.</p>
+      <button class="sidebar-btn" style="width:100%;color:var(--teal);border-color:var(--teal)">Request</button>
+    </div>
+    <div class="card card-sm">
+      <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:10px">
+        <span style="font-size:28px">🎯</span>
+        <span class="badge badge-teal">Template</span>
+      </div>
+      <h4 style="font-size:14px;margin-bottom:6px">Lead Qualification Rubric</h4>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:12px">12-criteria scoring model: CDL status, income tier, age range, truck type, intent signals, and 7 additional qualifiers.</p>
+      <button class="sidebar-btn" style="width:100%;color:var(--teal);border-color:var(--teal)">Request</button>
+    </div>
+    <div class="card card-sm">
+      <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:10px">
+        <span style="font-size:28px">📅</span>
+        <span class="badge badge-teal">Template</span>
+      </div>
+      <h4 style="font-size:14px;margin-bottom:6px">30-Day Campaign Brief</h4>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:12px">Pilot campaign outline: ad creative specs, audience segments, budget allocation, KPIs, and week-by-week checklist.</p>
+      <button class="sidebar-btn" style="width:100%;color:var(--teal);border-color:var(--teal)">Request</button>
+    </div>
+    <div class="card card-sm">
+      <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:10px">
+        <span style="font-size:28px">⚖️</span>
+        <span class="badge badge-teal">Checklist</span>
+      </div>
+      <h4 style="font-size:14px;margin-bottom:6px">Compliance Checklist</h4>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:12px">Pre-launch compliance review: TCPA consent, FTC disclosures, platform policies, and state-specific insurance ad requirements.</p>
+      <button class="sidebar-btn" style="width:100%;color:var(--teal);border-color:var(--teal)">Request</button>
+    </div>
+    <div class="card card-sm">
+      <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:10px">
+        <span style="font-size:28px">💹</span>
+        <span class="badge badge-teal">Spreadsheet</span>
+      </div>
+      <h4 style="font-size:14px;margin-bottom:6px">Financial Projections Model</h4>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:12px">Detailed 24-month P&amp;L projection by state and campaign type. Includes break-even analysis and commercialization revenue model.</p>
+      <button class="sidebar-btn" style="width:100%;color:var(--teal);border-color:var(--teal)">Request</button>
+    </div>
+  </div>
+</section>
+
+</main><!-- end #content -->
+
+<script>
+// ---- NAVIGATION ----
+const navLinks = document.querySelectorAll('#nav-list a');
+navLinks.forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(a.getAttribute('href'));
+    if(target) target.scrollIntoView({behavior:'smooth', block:'start'});
+  });
+});
+
+// Active section on scroll
+const sections = document.querySelectorAll('.section');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if(e.isIntersecting){
+      const id = e.target.id;
+      navLinks.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#'+id);
+      });
+    }
+  });
+}, {rootMargin:'-30% 0px -60% 0px'});
+sections.forEach(s => observer.observe(s));
+
+// ---- SIDEBAR MOBILE ----
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('show');
+}
+
+// ---- DARK MODE ----
+function toggleDark(){
+  const root = document.documentElement;
+  const btn = document.getElementById('theme-btn');
+  const isDark = root.getAttribute('data-theme') === 'dark';
+  root.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  btn.textContent = isDark ? '🌙 Dark' : '☀️ Light';
+  try { localStorage.setItem('bvo-theme', isDark ? 'light' : 'dark'); } catch(e){}
+}
+
+// ---- PRESENTATION MODE ----
+function togglePresentation(){
+  document.body.classList.toggle('presentation');
+  if(document.documentElement.requestFullscreen){
+    document.body.classList.contains('presentation')
+      ? document.documentElement.requestFullscreen().catch(()=>{})
+      : document.exitFullscreen().catch(()=>{});
+  }
+}
+
+// ---- FINANCIAL CALCULATOR ----
+function fmt(n){ return '$'+Math.round(n).toLocaleString(); }
+function fmtp(n){ return Math.round(n*10)/10+'%'; }
+
+function calcUpdate(){
+  const budget = +document.getElementById('s-budget').value;
+  const cpl    = +document.getElementById('s-cpl').value;
+  const appt   = +document.getElementById('s-appt').value / 100;
+  const close  = +document.getElementById('s-close').value / 100;
+  const comm   = +document.getElementById('s-comm').value;
+  const cb     = +document.getElementById('s-cb').value / 100;
+
+  document.getElementById('v-budget').textContent = fmt(budget);
+  document.getElementById('v-cpl').textContent    = '$'+cpl;
+  document.getElementById('v-appt').textContent   = (appt*100)+'%';
+  document.getElementById('v-close').textContent  = (close*100)+'%';
+  document.getElementById('v-comm').textContent   = fmt(comm);
+  document.getElementById('v-cb').textContent     = (cb*100)+'%';
+
+  const leads   = budget / cpl;
+  const appts   = leads * appt;
+  const closes  = appts * close;
+  const gross   = closes * comm;
+  const cbAmt   = gross * cb;
+  const net     = gross - cbAmt;
+  const roi     = ((net - budget) / budget) * 100;
+  const annual  = net * 12;
+
+  document.getElementById('o-leads').textContent  = Math.round(leads);
+  document.getElementById('o-appts').textContent  = Math.round(appts);
+  document.getElementById('o-closes').textContent = Math.round(closes*10)/10;
+  document.getElementById('o-gross').textContent  = fmt(gross);
+  document.getElementById('o-cb').textContent     = '('+fmt(cbAmt)+')';
+  document.getElementById('o-net').textContent    = fmt(net);
+  document.getElementById('o-roi').textContent    = Math.round(roi)+'%';
+  document.getElementById('o-annual').textContent = fmt(annual);
+
+  // Color ROI
+  const roiEl = document.getElementById('o-roi').closest('.calc-metric');
+  roiEl.classList.toggle('positive', roi > 0);
+  roiEl.classList.toggle('negative', roi <= 0);
+
+  updateRoiChart(budget, appt, close, comm, cb);
+}
+
+// ---- CHARTS ----
+let cplChart, costChart, roiChart;
+
+function initCharts(){
+  const textColor = getComputedStyle(document.documentElement).getPropertyValue('--fg').trim();
+
+  // CPL comparison
+  cplChart = new Chart(document.getElementById('cplChart'), {
+    type:'bar',
+    data:{
+      labels:['Current Vendor','Industry Avg','AI-Optimized Target','Stretch Goal'],
+      datasets:[{
+        data:[80,45,35,15],
+        backgroundColor:['rgba(220,38,38,.7)','rgba(217,119,6,.7)','rgba(8,127,121,.7)','rgba(5,150,105,.7)'],
+        borderRadius:6,borderSkipped:false
+      }]
+    },
+    options:{
+      plugins:{legend:{display:false}},
+      scales:{y:{beginAtZero:true,ticks:{callback:v=>'$'+v}}},
+      responsive:true,maintainAspectRatio:true
+    }
+  });
+
+  // Cost comparison
+  costChart = new Chart(document.getElementById('costChart'), {
+    type:'bar',
+    data:{
+      labels:['$80 (Current)','$55 (Avg)','$40 (Target)','$25 (Stretch)'],
+      datasets:[{
+        label:'Monthly Cost for 108 leads',
+        data:[8640,5940,4320,2700],
+        backgroundColor:['rgba(220,38,38,.7)','rgba(217,119,6,.7)','rgba(8,127,121,.7)','rgba(5,150,105,.7)'],
+        borderRadius:6,borderSkipped:false
+      }]
+    },
+    options:{
+      plugins:{legend:{display:false}},
+      scales:{y:{ticks:{callback:v=>'$'+v.toLocaleString()}}},
+      responsive:true,maintainAspectRatio:true
+    }
+  });
+
+  // ROI curve
+  roiChart = new Chart(document.getElementById('roiChart'), {
+    type:'line',
+    data:{
+      labels:[],
+      datasets:[{
+        label:'Net Monthly Profit',
+        data:[],
+        borderColor:'rgba(8,127,121,1)',
+        backgroundColor:'rgba(8,127,121,.1)',
+        fill:true,tension:.4,pointRadius:0
+      }]
+    },
+    options:{
+      plugins:{legend:{display:false}},
+      scales:{y:{ticks:{callback:v=>'$'+v.toLocaleString()}}},
+      responsive:true,maintainAspectRatio:true
+    }
+  });
+
+  calcUpdate();
+}
+
+function updateRoiChart(budget, appt, close, comm, cb){
+  if(!roiChart) return;
+  const labels = [], data = [];
+  for(let cpl=10; cpl<=80; cpl+=5){
+    labels.push('$'+cpl);
+    const leads = budget/cpl;
+    const gross = leads * appt * close * comm;
+    const net = gross - gross*cb - budget;
+    data.push(Math.round(net));
+  }
+  roiChart.data.labels = labels;
+  roiChart.data.datasets[0].data = data;
+  roiChart.update();
+}
+
+// ---- WORKSPACE ----
+function saveNotes(){
+  try { localStorage.setItem('bvo-notes', document.getElementById('meeting-notes').value); } catch(e){}
+}
+function exportNotes(){
+  try { navigator.clipboard.writeText(document.getElementById('meeting-notes').value).then(()=>alert('Copied!')).catch(()=>{}); } catch(e){}
+}
+function clearNotes(){
+  document.getElementById('meeting-notes').value = '';
+  try { localStorage.removeItem('bvo-notes'); } catch(e){}
+}
+function saveDecisions(){
+  const vals = {};
+  ['d1','d2','d3','d4','d5','d6','d7'].forEach(id => {
+    vals[id] = document.getElementById(id).checked;
+  });
+  try { localStorage.setItem('bvo-decisions', JSON.stringify(vals)); } catch(e){}
+}
+
+// Action items
+let actions = [];
+function loadActions(){
+  try { actions = JSON.parse(localStorage.getItem('bvo-actions')||'[]'); } catch(e){ actions=[]; }
+  renderActions();
+}
+function saveActionsLS(){
+  try { localStorage.setItem('bvo-actions', JSON.stringify(actions)); } catch(e){}
+}
+function addAction(){
+  const text = document.getElementById('new-action').value.trim();
+  const owner = document.getElementById('new-owner').value.trim();
+  if(!text) return;
+  actions.push({id:Date.now(), text, owner, done:false});
+  document.getElementById('new-action').value = '';
+  document.getElementById('new-owner').value = '';
+  saveActionsLS();
+  renderActions();
+}
+function deleteAction(id){
+  actions = actions.filter(a => a.id !== id);
+  saveActionsLS();
+  renderActions();
+}
+function toggleAction(id){
+  const a = actions.find(x => x.id === id);
+  if(a) a.done = !a.done;
+  saveActionsLS();
+  renderActions();
+}
+function renderActions(){
+  const list = document.getElementById('action-list');
+  if(!actions.length){
+    list.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:12px 0">No action items yet. Add one above.</div>';
+    return;
+  }
+  list.innerHTML = actions.map(a => `
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)">
+      <input type="checkbox" ${a.done?'checked':''} onchange="toggleAction(${a.id})" style="width:16px;height:16px;accent-color:var(--teal);cursor:pointer">
+      <span style="flex:1;font-size:13px;${a.done?'text-decoration:line-through;color:var(--muted)':''}">${a.text}</span>
+      ${a.owner?`<span style="font-size:11px;color:var(--muted);background:var(--surface-2);padding:2px 8px;border-radius:10px">${a.owner}</span>`:''}
+      <button onclick="deleteAction(${a.id})" style="border:none;background:none;cursor:pointer;color:var(--muted);font-size:16px;padding:0 4px">×</button>
+    </div>`).join('');
+}
+
+function switchTab(name, btn){
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ---- INIT ----
+document.addEventListener('DOMContentLoaded', () => {
+  // Restore theme
+  try {
+    const t = localStorage.getItem('bvo-theme');
+    if(t){ document.documentElement.setAttribute('data-theme',t); document.getElementById('theme-btn').textContent = t==='dark'?'☀️ Light':'🌙 Dark'; }
+  } catch(e){}
+
+  // Restore notes
+  try { document.getElementById('meeting-notes').value = localStorage.getItem('bvo-notes')||''; } catch(e){}
+
+  // Restore decisions
+  try {
+    const d = JSON.parse(localStorage.getItem('bvo-decisions')||'{}');
+    Object.keys(d).forEach(id => { const el=document.getElementById(id); if(el) el.checked=d[id]; });
+  } catch(e){}
+
+  loadActions();
+  initCharts();
+});
+</script>
