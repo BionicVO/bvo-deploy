@@ -56,6 +56,8 @@ spec:
             # above. Setting it manually causes deployment to fail.
             - name: NODE_ENV
               value: "staging"
+            - name: TRIAL_STUDIO_PREVIEW
+              value: "true"
             - name: EXTERNAL_ACTOR_BOOKINGS_ENABLED
               value: "true"
             - name: EXTERNAL_ACTOR_BOOKING_ORGANIZATION_IDS
