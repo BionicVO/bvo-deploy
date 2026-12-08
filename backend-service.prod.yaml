@@ -62,6 +62,8 @@ spec:
             timeoutSeconds: 3
             failureThreshold: 24
           env:
+            - name: TRIAL_STUDIO_PREVIEW
+              value: "true"
             # PORT is deliberately not set here — Cloud Run reserves that
             # name and injects it automatically to match containerPort
             # above. Setting it manually causes deployment to fail.
